@@ -161,6 +161,7 @@ DELETE FROM "public"."pgmigrations" WHERE name=$pga$096_expression_index$pga$;
 
 
 ### MIGRATION 095_index_nulls (DOWN) ###
+DROP TABLE "t095";
 DELETE FROM "public"."pgmigrations" WHERE name=$pga$095_index_nulls$pga$;
 
 
@@ -171,6 +172,7 @@ DELETE FROM "public"."pgmigrations" WHERE name=$pga$094_unlogged_table$pga$;
 
 
 ### MIGRATION 093_alter_column_expression (DOWN) ###
+DROP TABLE "t093";
 DELETE FROM "public"."pgmigrations" WHERE name=$pga$093_alter_column_expression$pga$;
 
 

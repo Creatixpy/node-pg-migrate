@@ -679,6 +679,9 @@ INSERT INTO "public"."pgmigrations" (name, run_on) VALUES ($pga$092_partition$pg
 
 
 ### MIGRATION 093_alter_column_expression (UP) ###
+CREATE TABLE "t093" ("id" integer NOT NULL, "other" integer NOT NULL, "col1" integer GENERATED ALWAYS AS (other + 1) STORED, "col2" integer GENERATED ALWAYS AS (other + 1) STORED);
+ALTER TABLE "t093" ALTER "col1" SET EXPRESSION AS (other + 2);
+ALTER TABLE "t093" ALTER "col2" DROP EXPRESSION;
 INSERT INTO "public"."pgmigrations" (name, run_on) VALUES ($pga$093_alter_column_expression$pga$, NOW());
 
 
@@ -692,6 +695,8 @@ INSERT INTO "public"."pgmigrations" (name, run_on) VALUES ($pga$094_unlogged_tab
 
 
 ### MIGRATION 095_index_nulls (UP) ###
+CREATE TABLE "t095" ("id" integer);
+CREATE UNIQUE INDEX "t095_id_unique_index" ON "t095" ("id") NULLS NOT DISTINCT;
 INSERT INTO "public"."pgmigrations" (name, run_on) VALUES ($pga$095_index_nulls$pga$, NOW());
 
 
