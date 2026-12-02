@@ -235,13 +235,11 @@ describe.each(PG_VERSIONS)(
             log: () => {},
           });
 
-          const error = await run.then(
-            () => null,
-            (error: unknown) => error
-          );
-          expect(error instanceof Error ? error.message : error).toBe(
-            outcome === 'failure' ? 'division by zero' : null
-          );
+          if (outcome === 'failure') {
+            await expect(run).rejects.toThrow('division by zero');
+          } else {
+            await expect(run).resolves.toBeDefined();
+          }
 
           expect(await searchPath()).toBe(before);
           const { rows } = await client.query<{ setting: string }>(
