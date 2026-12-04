@@ -54,6 +54,13 @@ that reads this option and passes it to an API accepting `MigrationDirection` (`
 PostgreSQL 14 reached end of life in November 2026. `v10` requires
 PostgreSQL 15 or higher and is no longer tested against PostgreSQL 14.
 
+#### SQL migration section markers
+
+If a single-file SQL migration uses a section marker inside a block comment
+or splits its words across lines, move the marker to a top-level line comment.
+Write `-- Up Migration` or `-- Down Migration` on one line at the intended
+section boundary. See [SQL migration markers](migration-loading-strategies#markers-and-default-fallback).
+
 #### View option strings are literal values
 
 `createView` and `alterView` now escape option strings as values instead of
@@ -162,7 +169,12 @@ after the run, for example `SET search_path TO app`.
 
 This applies to a client that is outside a transaction when it is passed in. Inside
 a transaction of the caller nothing changes: the runner sets the path and does not
-restore it, so a rollback undoes it and a commit keeps it.
+restore it. On PostgreSQL, a rollback undoes the path change and a commit keeps it.
+On CockroachDB, a session `SET` can survive `ROLLBACK` (see its
+[`SET`/`ROLLBACK` limitation](https://www.cockroachlabs.com/docs/v25.3/known-limitations#set-does-not-rollback-in-a-transaction)).
+To return the client with its original `search_path`, save it before the
+transaction. After a commit on either database or a rollback on CockroachDB,
+restore it before reusing or releasing the client.
 
 #### The programmatic API validates migrationsTable
 
@@ -421,9 +433,11 @@ See [Grant Operations](migrations/grants) for examples.
 #### Sequence options keep `0`
 
 `minvalue`, `maxvalue` and `start` in `createSequence`, `alterSequence` and
-identity columns (`sequenceGenerated`), and `restart` in `alterSequence`, used
-to be dropped when set to `0`, so PostgreSQL applied its defaults instead (for
-example `MINVALUE 1`). They are now emitted. A migration that passed `0` and was
+identity columns (`sequenceGenerated`) used to be dropped when set to `0`, so
+PostgreSQL applied its defaults instead (for example `MINVALUE 1`). In
+`alterSequence`, `restart: 0` was omitted when other options produced SQL; on its
+own, it threw `No sequence options provided for alterSequence`. These zero values
+are now emitted, including `RESTART WITH 0`. A migration that passed `0` and was
 applied with v9 created a sequence with the defaults; replaying it on a new
 database now creates the sequence as written. `start: 0` without
 `minvalue: 0` now fails with `START value (0) cannot be less than MINVALUE (1)`
